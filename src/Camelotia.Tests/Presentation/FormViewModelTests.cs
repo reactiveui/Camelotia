@@ -12,7 +12,7 @@ namespace Camelotia.Tests.Presentation;
 
 /// <summary>Tests <see cref="CreateFolderViewModel"/> and <see cref="RenameFileViewModel"/> inside a real browser view model.</summary>
 [System.Diagnostics.DebuggerDisplay("FormViewModelTests")]
-public sealed class FormViewModelTests : IDisposable
+public sealed partial class FormViewModelTests : IDisposable
 {
     /// <summary>The name the forms type.</summary>
     private const string NewName = "new";
