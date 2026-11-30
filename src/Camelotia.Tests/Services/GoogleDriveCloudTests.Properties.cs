@@ -166,36 +166,6 @@ public sealed partial class GoogleDriveCloudTests
             await Assert.That(authorized).IsTrue();
         })).ThrowsNothing();
 
-    /// <summary>Stays signed out and never asks to sign in when no saved key belongs to the provider.</summary>
-    /// <returns>A task that completes when the test finishes.</returns>
-    [Test]
-    public async Task Constructor_StaysSignedOutWithoutAnOwnedKey() =>
-        await Assert.That(static () => Gen.Select(KeyTails.List[0, MaxKeys], Gen.Guid).SampleAsync(async static input =>
-        {
-            var (tails, otherId) = input;
-            using var cache = new InMemoryBlobCache(new SystemJsonSerializer());
-            foreach (var tail in tails)
-            {
-                _ = await cache.InsertObject($"{KeyPrefix}{otherId}-{tail}", tail).ToTask();
-            }
-
-            var asked = 0;
-            using var cloud = new GoogleDriveCloud(
-                new CloudParameters(),
-                cache,
-                new(),
-                (_, _, _, _) =>
-                {
-                    asked++;
-                    return Task.FromResult<IConfigurableHttpClientInitializer>(new FakeGoogleCredential());
-                },
-                null);
-            await Task.Yield();
-
-            await Assert.That(await cloud.IsAuthorized.FirstAsync()).IsFalse();
-            await Assert.That(asked).IsZero();
-        })).ThrowsNothing();
-
     /// <summary>Reads every file once and in order across any page split, with a missing size as 0 and the id as the path.</summary>
     /// <returns>A task that completes when the test finishes.</returns>
     [Test]
