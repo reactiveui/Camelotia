@@ -10,7 +10,7 @@ using Camelotia.Tests.Infrastructure;
 namespace Camelotia.Tests.Services;
 
 /// <summary>Tests <see cref="CloudFactory"/> and the service registrations that build it.</summary>
-public sealed class CloudFactoryTests
+public sealed partial class CloudFactoryTests
 {
     /// <summary>Creates the provider type each saved parameter set names.</summary>
     /// <param name="type">The provider type.</param>

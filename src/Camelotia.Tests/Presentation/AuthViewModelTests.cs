@@ -12,7 +12,7 @@ namespace Camelotia.Tests.Presentation;
 
 /// <summary>Tests the sign-in view models.</summary>
 [System.Diagnostics.DebuggerDisplay("AuthViewModelTests")]
-public sealed class AuthViewModelTests : IDisposable
+public sealed partial class AuthViewModelTests : IDisposable
 {
     /// <summary>The user name the forms type.</summary>
     private const string User = "user";

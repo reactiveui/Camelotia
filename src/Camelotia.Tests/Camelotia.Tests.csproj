@@ -5,6 +5,7 @@
 
   <ItemGroup>
     <PackageReference Include="Akavache.SystemTextJson" />
+    <PackageReference Include="CsCheck" />
     <PackageReference Include="Refit.Testing" />
   </ItemGroup>
 

@@ -21,6 +21,12 @@ public sealed class VkDocsCloud : ICloud, IDisposable
     /// <summary>The loopback port VK ID redirects back to. Register <c>http://127.0.0.1:3001/</c> as a trusted redirect URL.</summary>
     private const int LoopbackPort = 3001;
 
+    /// <summary>The Unix time of 0001-01-01T00:00:00Z, the earliest date a <see cref="DateTimeOffset"/> holds.</summary>
+    private const long MinUnixSeconds = -62_135_596_800;
+
+    /// <summary>The Unix time of 9999-12-31T23:59:59Z, the latest date a <see cref="DateTimeOffset"/> holds.</summary>
+    private const long MaxUnixSeconds = 253_402_300_799;
+
     /// <summary>Replays whether the user is signed in.</summary>
     private readonly ReplaySignal<bool> _isAuthorized = new(1);
 
@@ -156,7 +162,7 @@ public sealed class VkDocsCloud : ICloud, IDisposable
         foreach (var document in documents)
         {
             var id = document.Id.ToString(CultureInfo.InvariantCulture);
-            files.Add(new() { Name = document.Title, Path = id, IsFolder = false, Size = document.Size, Modified = DateTimeOffset.FromUnixTimeSeconds(document.Date) });
+            files.Add(new() { Name = document.Title, Path = id, IsFolder = false, Size = document.Size, Modified = ToModified(document.Date) });
         }
 
         return files;
@@ -209,6 +215,13 @@ public sealed class VkDocsCloud : ICloud, IDisposable
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Dispose() => _isAuthorized.Dispose();
+
+    /// <summary>Converts a VK Unix time to a date, or <see langword="null"/> when VK sent a time outside the years 1 to 9999.</summary>
+    /// <param name="seconds">The Unix time in seconds.</param>
+    /// <returns>The date.</returns>
+    private static DateTimeOffset? ToModified(long seconds) =>
+        // FromUnixTimeSeconds throws outside this range, and one bad document must not fail the whole listing.
+        seconds is >= MinUnixSeconds and <= MaxUnixSeconds ? DateTimeOffset.FromUnixTimeSeconds(seconds) : null;
 
     /// <summary>Lists the signed-in user's documents.</summary>
     /// <param name="cancellationToken">Cancels the request.</param>

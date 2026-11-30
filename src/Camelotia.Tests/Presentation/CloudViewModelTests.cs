@@ -14,7 +14,7 @@ namespace Camelotia.Tests.Presentation;
 
 /// <summary>Tests <see cref="CloudViewModel"/> over a fake provider.</summary>
 [System.Diagnostics.DebuggerDisplay("CloudViewModelTests")]
-public sealed class CloudViewModelTests : IDisposable
+public sealed partial class CloudViewModelTests : IDisposable
 {
     /// <summary>The folder the provider lists.</summary>
     private const string Docs = "docs";

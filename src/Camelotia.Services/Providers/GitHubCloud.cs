@@ -40,7 +40,9 @@ public sealed class GitHubCloud : ICloud, IDisposable
         ArgumentNullException.ThrowIfNull(gitHub);
         Parameters = model;
         _gitHub = gitHub;
-        var signedIn = model is { User: not null, Token: not null };
+
+        // Octokit rejects a blank token when the credentials are built, so a blank saved token means signed out.
+        var signedIn = model is { User: not null } && !string.IsNullOrWhiteSpace(model.Token);
         if (signedIn)
         {
             _gitHub.Connection.Credentials = new(model.Token);
@@ -118,7 +120,7 @@ public sealed class GitHubCloud : ICloud, IDisposable
     public async ValueTask<IEnumerable<FileModel>> GetFiles(string path, CancellationToken cancellationToken)
     {
         var files = new List<FileModel>();
-        if (string.IsNullOrWhiteSpace(path))
+        if (IsRoot(path))
         {
             foreach (var repository in await GetRepositories(cancellationToken).ConfigureAwait(false))
             {
@@ -148,7 +150,7 @@ public sealed class GitHubCloud : ICloud, IDisposable
         }
 
         var trail = new List<FolderModel> { new(string.Empty, Separator.ToString(), repositories) };
-        if (string.IsNullOrWhiteSpace(path))
+        if (IsRoot(path))
         {
             return trail;
         }
@@ -219,14 +221,21 @@ public sealed class GitHubCloud : ICloud, IDisposable
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Dispose() => _isAuthenticated.Dispose();
 
+    /// <summary>Checks whether a path names the list of repositories, which a blank path or one of only separators does.</summary>
+    /// <param name="path">The path.</param>
+    /// <returns><see langword="true"/> for the repository list.</returns>
+    private static bool IsRoot(string path) =>
+        // A path of only separators has no repository name, and Octokit rejects an empty name.
+        string.IsNullOrWhiteSpace(path) || Split(path).Repository.Length == 0;
+
     /// <summary>Splits a Camelotia path into the repository name and the path inside the repository.</summary>
     /// <param name="path">The path, such as <c>repository/folder/file</c>.</param>
     /// <returns>The repository name, and the path inside it, which is empty at the repository root.</returns>
     private static (string Repository, string Path) Split(string path)
     {
-        var trimmed = path.Replace('\\', Separator).Trim(Separator);
-        var index = trimmed.IndexOf(Separator, StringComparison.Ordinal);
-        return index < 0 ? (trimmed, string.Empty) : (trimmed[..index], trimmed[(index + 1)..]);
+        // Repeated separators would otherwise reach the contents API as empty path segments.
+        var segments = path.Split(['\\', Separator], StringSplitOptions.RemoveEmptyEntries);
+        return segments.Length == 0 ? (string.Empty, string.Empty) : (segments[0], string.Join(Separator, segments, 1, segments.Length - 1));
     }
 
     /// <summary>Lists the folders directly inside a repository folder.</summary>

@@ -11,7 +11,7 @@ using ReactiveUI.Primitives;
 namespace Camelotia.Tests.Services;
 
 /// <summary>Tests <see cref="YandexDiskCloud"/> against stubbed Yandex Disk and Yandex OAuth replies.</summary>
-public sealed class YandexDiskCloudTests
+public sealed partial class YandexDiskCloudTests
 {
     /// <summary>The number of entries the two-page folder holds.</summary>
     private const int EntryCount = 2;

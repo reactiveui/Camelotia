@@ -26,6 +26,9 @@ public sealed class YandexDiskCloud : ICloud, IDisposable
     /// <summary>The separator Yandex Disk paths use.</summary>
     private const char Separator = '/';
 
+    /// <summary>The scheme Yandex puts at the start of every resource path.</summary>
+    private const string DiskScheme = "disk:";
+
     /// <summary>The generated Disk API client.</summary>
     private readonly IYandexDiskApi _disk;
 
@@ -220,7 +223,8 @@ public sealed class YandexDiskCloud : ICloud, IDisposable
     /// <returns>The file model.</returns>
     private static FileModel ToFileModel(YandexResource item)
     {
-        var path = item.Path.Replace("disk:", string.Empty, StringComparison.Ordinal);
+        // Only the leading scheme is Yandex's; a folder named "disk:" deeper in the path belongs to the user.
+        var path = item.Path.StartsWith(DiskScheme, StringComparison.Ordinal) ? item.Path[DiskScheme.Length..] : item.Path;
         return new() { Name = item.Name, IsFolder = item.Type == "dir", Path = path, Modified = item.Modified, Size = item.Size };
     }
 

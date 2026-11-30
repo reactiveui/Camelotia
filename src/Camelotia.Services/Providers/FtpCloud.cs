@@ -86,8 +86,19 @@ public sealed class FtpCloud : ICloud, IDisposable
     /// <inheritdoc/>
     public async ValueTask HostAuth(string address, int port, string login, string password, CancellationToken cancellationToken)
     {
+        var previous = _factory;
         _factory = () => _clientFactory(address, port, login, password);
-        _ = await GetFiles(InitialPath, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            _ = await GetFiles(InitialPath, cancellationToken).ConfigureAwait(false);
+        }
+        catch
+        {
+            // A failed sign-in must not leave the rejected server as the one later calls use.
+            _factory = previous;
+            throw;
+        }
+
         _isAuthorized.OnNext(true);
     }
 

@@ -12,7 +12,7 @@ using ReactiveUI.Primitives;
 namespace Camelotia.Tests.Services;
 
 /// <summary>Tests <see cref="VkDocsCloud"/> against stubbed VK API and VK ID replies.</summary>
-public sealed class VkDocsCloudTests
+public sealed partial class VkDocsCloudTests
 {
     /// <summary>The VK user identifier the tests sign in as.</summary>
     private const string UserId = "42";

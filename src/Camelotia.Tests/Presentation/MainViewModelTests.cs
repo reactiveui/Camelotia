@@ -14,7 +14,7 @@ namespace Camelotia.Tests.Presentation;
 
 /// <summary>Tests <see cref="MainViewModel"/> over a fake cloud factory.</summary>
 [System.Diagnostics.DebuggerDisplay("MainViewModelTests")]
-public sealed class MainViewModelTests : IDisposable
+public sealed partial class MainViewModelTests : IDisposable
 {
     /// <summary>The number of providers the ordering test saves.</summary>
     private const int ProviderCount = 3;

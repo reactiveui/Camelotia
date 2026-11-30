@@ -14,7 +14,7 @@ using ReactiveUI.Primitives;
 namespace Camelotia.Tests.Services;
 
 /// <summary>Tests <see cref="GitHubCloud"/> with the real Octokit client over stubbed GitHub replies.</summary>
-public sealed class GitHubCloudTests
+public sealed partial class GitHubCloudTests
 {
     /// <summary>The login the tests sign in as.</summary>
     private const string Login = "octocat";
