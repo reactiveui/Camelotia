@@ -41,6 +41,13 @@ public static class ByteConversionExtensions
             var bytes = Math.Abs((double)byteCount);
             var place = Convert.ToInt32(Math.Floor(Math.Log(bytes, UnitStep)));
             var number = Math.Round(bytes / Math.Pow(UnitStep, place), decimalPrecision);
+            if (number >= UnitStep && place < Suffixes.Length - 1)
+            {
+                // Rounding a size just under a unit boundary can reach 1000, which reads better as one of the next unit.
+                place++;
+                number = Math.Round(bytes / Math.Pow(UnitStep, place), decimalPrecision);
+            }
+
             var digit = Math.Sign(byteCount) * number;
             return digit.ToString(CultureInfo.InvariantCulture) + Suffixes[place];
         }

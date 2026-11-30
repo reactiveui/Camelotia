@@ -25,6 +25,12 @@ public sealed class ByteConversionExtensionsTests
     /// <summary>The largest unit index a long can reach, which is exabytes.</summary>
     private const int MaxPlace = 6;
 
+    /// <summary>The first unit whose boundary can round up from below: bytes below 1000 never round to 1000.</summary>
+    private const int FirstRolloverPlace = 2;
+
+    /// <summary>The most decimal places <see cref="Math.Round(double, int)"/> accepts.</summary>
+    private const int MaxRoundingDigits = 15;
+
     /// <summary>The number of value bits to shift away, so sizes cover every magnitude of a long.</summary>
     private const int MaxShift = 63;
 
@@ -55,7 +61,35 @@ public sealed class ByteConversionExtensionsTests
 
             await Assert.That(Math.Sign(number)).IsEqualTo(Math.Sign(input.Bytes));
             await Assert.That(Math.Abs((number * unit) - input.Bytes)).IsLessThanOrEqualTo(tolerance);
-            await Assert.That(Math.Abs(number)).IsLessThanOrEqualTo(UnitStep);
+            await Assert.That(Math.Abs(number)).IsLessThan(UnitStep);
+        })).ThrowsNothing();
+
+    /// <summary>Formats a size just under a unit boundary as one of the next unit instead of 1000 of the lower one.</summary>
+    /// <returns>A task that completes when the test finishes.</returns>
+    [Test]
+    public async Task ByteSizeToString_RollsOverAtTheBoundary() =>
+        await Assert.That(static () => Gen.Int[FirstRolloverPlace, MaxPlace].SampleAsync(async static place =>
+        {
+            var boundary = (long)Math.Pow(UnitStep, place);
+
+            await Assert.That((boundary - 1).ByteSizeToString(0)).IsEqualTo($"1{Suffixes[place]}");
+            await Assert.That((-(boundary - 1)).ByteSizeToString(0)).IsEqualTo($"-1{Suffixes[place]}");
+        })).ThrowsNothing();
+
+    /// <summary>Formats with a precision from 0 to 15 and throws only <see cref="ArgumentOutOfRangeException"/> for any other.</summary>
+    /// <returns>A task that completes when the test finishes.</returns>
+    [Test]
+    public async Task ByteSizeToString_RejectsOnlyPrecisionsOutsideTheRoundingRange() =>
+        await Assert.That(static () => Gen.Select(Sizes, Gen.Int).SampleAsync(async static ((long Bytes, int Precision) input) =>
+        {
+            if (input.Bytes == 0 || input.Precision is >= 0 and <= MaxRoundingDigits)
+            {
+                await Assert.That(input.Bytes.ByteSizeToString(input.Precision)).IsNotEmpty();
+            }
+            else
+            {
+                _ = await Assert.That(() => input.Bytes.ByteSizeToString(input.Precision)).ThrowsExactly<ArgumentOutOfRangeException>();
+            }
         })).ThrowsNothing();
 
     /// <summary>Formats every exact power of the unit step as one of that unit.</summary>

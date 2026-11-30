@@ -11,7 +11,7 @@ namespace Camelotia.Tests.Presentation;
 
 /// <summary>Tests <see cref="FileViewModel"/>, <see cref="FolderViewModel"/> and the byte size formatting.</summary>
 [System.Diagnostics.DebuggerDisplay("EntryViewModelTests")]
-public sealed class EntryViewModelTests : IDisposable
+public sealed partial class EntryViewModelTests : IDisposable
 {
     /// <summary>The file name the tests use.</summary>
     private const string FileName = "a.txt";
@@ -31,8 +31,18 @@ public sealed class EntryViewModelTests : IDisposable
     /// <summary>The provider view model the entries belong to.</summary>
     private readonly CloudViewModel _owner;
 
+    /// <summary>The second provider, so entries from different providers differ.</summary>
+    private readonly FakeCloud _otherCloud = new();
+
+    /// <summary>The second provider view model.</summary>
+    private readonly CloudViewModel _other;
+
     /// <summary>Initializes a new instance of the <see cref="EntryViewModelTests"/> class.</summary>
-    public EntryViewModelTests() => _owner = ViewModelBuilder.CreateCloudViewModel(new(), _cloud, new FakeFileManager());
+    public EntryViewModelTests()
+    {
+        _owner = ViewModelBuilder.CreateCloudViewModel(new(), _cloud, new FakeFileManager());
+        _other = ViewModelBuilder.CreateCloudViewModel(new(), _otherCloud, new FakeFileManager());
+    }
 
     /// <summary>Shows a file's details, and the fallbacks for an unknown date and size.</summary>
     /// <returns>A task that completes when the test finishes.</returns>
@@ -111,6 +121,8 @@ public sealed class EntryViewModelTests : IDisposable
     /// <inheritdoc/>
     public void Dispose()
     {
+        _other.Dispose();
+        _otherCloud.Dispose();
         _owner.Dispose();
         _cloud.Dispose();
     }
