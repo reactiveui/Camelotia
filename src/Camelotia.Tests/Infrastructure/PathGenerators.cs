@@ -22,6 +22,9 @@ public static class PathGenerators
     /// <summary>The segment names, which never hold a separator.</summary>
     private static readonly string[] Names = ["a", "b", "docs", "é", "x y", "c.d", "日本", "disk:"];
 
+    /// <summary>Plain ASCII segment names.</summary>
+    private static readonly string[] SafeNames = ["a", "b", "docs", "x.y", "c_d", "repo"];
+
     /// <summary>The separators that mix forward slashes, repeats and backslashes.</summary>
     private static readonly string[] MixedSeparators = [Slash, "//", "\\", "/\\", "\\\\"];
 
@@ -29,20 +32,24 @@ public static class PathGenerators
     private static readonly string[] SlashSeparators = [Slash, "//", "///"];
 
     /// <summary>Gets a generator of paths that mix forward and backward slashes, with the segments they were built from.</summary>
-    public static Gen<(List<string> Segments, string Path)> MixedPaths { get; } = Create(MixedSeparators);
+    public static Gen<(List<string> Segments, string Path)> MixedPaths { get; } = Create(Names, MixedSeparators);
 
     /// <summary>Gets a generator of paths that only use forward slashes, with the segments they were built from.</summary>
-    public static Gen<(List<string> Segments, string Path)> SlashPaths { get; } = Create(SlashSeparators);
+    public static Gen<(List<string> Segments, string Path)> SlashPaths { get; } = Create(Names, SlashSeparators);
+
+    /// <summary>Gets a generator of mixed-separator paths whose segments are plain ASCII names, which a repository host accepts.</summary>
+    public static Gen<(List<string> Segments, string Path)> SafeMixedPaths { get; } = Create(SafeNames, MixedSeparators);
 
     /// <summary>Gets a generator of entry names that hold no separator.</summary>
     public static Gen<string> EntryNames { get; } = Gen.OneOf(Names);
 
     /// <summary>Creates a generator of paths over a set of separators.</summary>
+    /// <param name="names">The segment names to choose from.</param>
     /// <param name="separators">The separators to choose from.</param>
     /// <returns>The generator.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static Gen<(List<string> Segments, string Path)> Create(string[] separators) =>
-        Gen.Select(Gen.OneOf(Names).List[0, MaxSegments], Gen.OneOf(separators).List[JoinerCount, JoinerCount], Gen.Bool, Gen.Bool)
+    private static Gen<(List<string> Segments, string Path)> Create(string[] names, string[] separators) =>
+        Gen.Select(Gen.OneOf(names).List[0, MaxSegments], Gen.OneOf(separators).List[JoinerCount, JoinerCount], Gen.Bool, Gen.Bool)
             .Select(static (segments, joiners, leading, trailing) => (segments, Build(segments, joiners, leading, trailing)));
 
     /// <summary>Joins segments with the given separators.</summary>
