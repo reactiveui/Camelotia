@@ -1,7 +1,13 @@
 // Copyright (c) ReactiveUI and Contributors. All rights reserved.
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Globalization;
+using System.Net;
+using System.Runtime.CompilerServices;
+using System.Text;
+using System.Text.Json;
 using System.Web;
+using Camelotia.Services.Apis.Yandex;
 using Camelotia.Services.Models;
 using Camelotia.Services.Providers;
 using Camelotia.Tests.Fakes;
@@ -28,6 +34,40 @@ public sealed partial class YandexDiskCloudTests
 
     /// <summary>The longest sequence of sign-ins and sign-outs the model test runs.</summary>
     private const int MaxOperations = 10;
+
+    /// <summary>The most items one generated folder holds.</summary>
+    private const int MaxItems = 25;
+
+    /// <summary>The largest total a generated reply claims.</summary>
+    private const int MaxTotal = 50;
+
+    /// <summary>The requests beyond one per full page that a listing may make: the last partial page and an empty one.</summary>
+    private const int SpareRequests = 2;
+
+    /// <summary>The most items one generated page holds.</summary>
+    private const int MaxPageSize = 8;
+
+    /// <summary>The longest generated path, in pieces.</summary>
+    private const int MaxPieces = 8;
+
+    /// <summary>The Yandex Disk resources path.</summary>
+    private const string ResourcesPath = "/v1/disk/resources";
+
+    /// <summary>The scheme Yandex puts at the start of resource paths.</summary>
+    private const string DiskScheme = "disk:";
+
+    /// <summary>Path pieces that stress separators, escaping and the scheme text.</summary>
+    private static readonly string[] PathPieces = ["a", "b", "é", "/", "/", "\\", " ", "disk:", "&", "+", "%41", "#"];
+
+    /// <summary>Generates folder paths with mixed and trailing separators.</summary>
+    private static readonly Gen<string> Paths = Gen.OneOf(PathPieces).List[0, MaxPieces].Select(Join);
+
+    /// <summary>Generates entry names.</summary>
+    private static readonly Gen<string> Names = OAuthRedirectGenerators.Values;
+
+    /// <summary>Generates resources whose paths may hold the scheme text anywhere.</summary>
+    private static readonly Gen<YandexResource> Resources = Gen.Select(Paths, Names, Gen.OneOf("dir", "file", "DIR", string.Empty), Gen.Long, Gen.DateTimeOffset)
+        .Select(static (path, name, type, size, modified) => new YandexResource($"disk:/{path}", type, name, size, modified, null));
 
     /// <summary>Posts the decoded code, an escaped client identifier and the PKCE verifier that matches the sign-in challenge.</summary>
     /// <returns>A task that completes when the test finishes.</returns>
@@ -149,4 +189,142 @@ public sealed partial class YandexDiskCloudTests
 
             await Assert.That(handler.Requests.Count).IsLessThanOrEqualTo(operations.Count);
         })).ThrowsNothing();
+
+    /// <summary>Reads every item once, in order, asking for exactly the items already read, and strips only the leading scheme.</summary>
+    /// <returns>A task that completes when the test finishes.</returns>
+    [Test]
+    public async Task GetFiles_ReadsEveryItemOnceAcrossPages() =>
+        await Assert.That(static () => Gen.Select(Resources.List[0, MaxItems], Gen.Int[1, MaxPageSize]).SampleAsync(async static input =>
+        {
+            var (items, pageSize) = input;
+            var handler = new StubHttpHandler().On(HttpMethod.Get, ResourcesPath, request => StubHttpHandler.Json(Page(items, pageSize, items.Count, request)));
+            using var services = new CloudTestServices(handler);
+            using var cloud = Create(services, TestValues.Token);
+
+            List<FileModel> files = [.. await cloud.GetFiles("/", CancellationToken.None)];
+
+            await Assert.That(files.Count).IsEqualTo(items.Count);
+            for (var i = 0; i < files.Count; i++)
+            {
+                await Assert.That(files[i].Name).IsEqualTo(items[i].Name);
+                await Assert.That(files[i].Path).IsEqualTo(items[i].Path[DiskScheme.Length..]);
+                await Assert.That(files[i].IsFolder).IsEqualTo(items[i].Type == "dir");
+                await Assert.That(files[i].Size).IsEqualTo(items[i].Size);
+                await Assert.That(files[i].Modified).IsEqualTo(items[i].Modified);
+            }
+
+            var expectedRequests = Math.Max(1, (items.Count + pageSize - 1) / pageSize);
+            await Assert.That(handler.Requests.Count).IsEqualTo(expectedRequests);
+            for (var i = 0; i < handler.Requests.Count; i++)
+            {
+                var query = HttpUtility.ParseQueryString(handler.Requests[i].RequestUri!.Query);
+                await Assert.That(query["offset"]).IsEqualTo((i * pageSize).ToString(CultureInfo.InvariantCulture));
+            }
+        })).ThrowsNothing();
+
+    /// <summary>Stops on hostile paging, and returns exactly the items the server sent.</summary>
+    /// <returns>A task that completes when the test finishes.</returns>
+    [Test]
+    public async Task GetFiles_TerminatesWhateverTheTotalSays() =>
+        await Assert.That(static () => Gen.Select(Resources.List[0, MaxItems], Gen.Int[1, MaxPageSize], Gen.Int[-MaxItems, MaxTotal]).SampleAsync(async static input =>
+        {
+            var (items, pageSize, total) = input;
+            var handler = new StubHttpHandler().On(HttpMethod.Get, ResourcesPath, request => StubHttpHandler.Json(Page(items, pageSize, total, request)));
+            using var services = new CloudTestServices(handler);
+            using var cloud = Create(services, TestValues.Token);
+
+            List<FileModel> files = [.. await cloud.GetFiles("/", CancellationToken.None)];
+
+            var pagesNeeded = Math.Max(1, (total + pageSize - 1) / pageSize);
+            await Assert.That(files.Count).IsEqualTo(Math.Min(items.Count, pagesNeeded * pageSize));
+            await Assert.That(handler.Requests.Count).IsLessThanOrEqualTo((items.Count / pageSize) + SpareRequests);
+        })).ThrowsNothing();
+
+    /// <summary>Sends the normalized folder and the name for create, upload, rename and delete.</summary>
+    /// <returns>A task that completes when the test finishes.</returns>
+    [Test]
+    public async Task PathOperations_SendTheNormalizedPaths() =>
+        await Assert.That(static () => Gen.Select(Paths, Names).SampleAsync(async static input =>
+        {
+            var (folder, name) = input;
+            var handler = new StubHttpHandler()
+                .On(HttpMethod.Get, "/v1/disk/resources/upload", static _ => StubHttpHandler.Json("""{"href":"https://uploader.example/put"}"""))
+                .On(HttpMethod.Put, "/put", static _ => new(HttpStatusCode.Created))
+                .On(HttpMethod.Put, ResourcesPath, static _ => new(HttpStatusCode.Created))
+                .On(HttpMethod.Post, "/v1/disk/resources/move", static _ => new(HttpStatusCode.Created))
+                .On(HttpMethod.Delete, ResourcesPath, static _ => new(HttpStatusCode.NoContent));
+            using var services = new CloudTestServices(handler);
+            using var cloud = Create(services, TestValues.Token);
+            var normalized = folder.Replace('\\', '/');
+            var combined = $"{normalized.TrimEnd('/')}/{name}";
+
+            await cloud.CreateFolder(folder, name, CancellationToken.None);
+            await cloud.UploadFile(folder, Stream.Null, name, CancellationToken.None);
+            await cloud.RenameFile(folder, name, CancellationToken.None);
+            await cloud.Delete(folder, isFolder: true, CancellationToken.None);
+
+            await Assert.That(QueryOf(handler.Requests[0], "path")).IsEqualTo(combined);
+            await Assert.That(QueryOf(handler.Requests[1], "path")).IsEqualTo(combined);
+            await Assert.That(QueryOf(handler.Requests[3], "from")).IsEqualTo(normalized);
+            await Assert.That(QueryOf(handler.Requests[3], "path")).IsEqualTo(normalized[..(normalized.LastIndexOf('/') + 1)] + name);
+            await Assert.That(QueryOf(handler.Requests[4], "path")).IsEqualTo(normalized);
+        })).ThrowsNothing();
+
+    /// <summary>Refuses every disk call without a token.</summary>
+    /// <returns>A task that completes when the test finishes.</returns>
+    [Test]
+    public async Task DiskCalls_RequireAToken() =>
+        await Assert.That(static () => Gen.Select(Paths, Names).SampleAsync(async static input =>
+        {
+            var (path, name) = input;
+            using var services = new CloudTestServices(new());
+            using var cloud = Create(services, token: null);
+
+            _ = await Assert.That(async () => await cloud.GetFiles(path, CancellationToken.None)).ThrowsExactly<InvalidOperationException>();
+            _ = await Assert.That(async () => await cloud.DownloadFile(path, Stream.Null, CancellationToken.None)).ThrowsExactly<InvalidOperationException>();
+            _ = await Assert.That(async () => await cloud.CreateFolder(path, name, CancellationToken.None)).ThrowsExactly<InvalidOperationException>();
+            _ = await Assert.That(async () => await cloud.RenameFile(path, name, CancellationToken.None)).ThrowsExactly<InvalidOperationException>();
+            _ = await Assert.That(async () => await cloud.UploadFile(path, Stream.Null, name, CancellationToken.None)).ThrowsExactly<InvalidOperationException>();
+            _ = await Assert.That(async () => await cloud.Delete(path, isFolder: false, CancellationToken.None)).ThrowsExactly<InvalidOperationException>();
+        })).ThrowsNothing();
+
+    /// <summary>Joins path pieces.</summary>
+    /// <param name="pieces">The pieces.</param>
+    /// <returns>The path.</returns>
+    private static string Join(List<string> pieces)
+    {
+        var builder = new StringBuilder();
+        foreach (var piece in pieces)
+        {
+            _ = builder.Append(piece);
+        }
+
+        return builder.ToString();
+    }
+
+    /// <summary>Reads one query value from a request.</summary>
+    /// <param name="request">The request.</param>
+    /// <param name="key">The query key.</param>
+    /// <returns>The decoded value.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static string? QueryOf(HttpRequestMessage request, string key) => HttpUtility.ParseQueryString(request.RequestUri!.Query)[key];
+
+    /// <summary>Builds the reply for one page, as a server that honours the offset and limit would.</summary>
+    /// <param name="items">Every item in the folder.</param>
+    /// <param name="pageSize">The number of items a page holds.</param>
+    /// <param name="total">The total the reply claims.</param>
+    /// <param name="request">The request, which carries the offset.</param>
+    /// <returns>The reply JSON.</returns>
+    private static string Page(List<YandexResource> items, int pageSize, int total, HttpRequestMessage request)
+    {
+        var offset = int.Parse(QueryOf(request, "offset")!, CultureInfo.InvariantCulture);
+        List<YandexResource> page = [];
+        for (var i = offset; i < Math.Min(items.Count, offset + pageSize); i++)
+        {
+            page.Add(items[i]);
+        }
+
+        YandexResource folder = new("disk:/", "dir", "disk", 0, default, new(page, total));
+        return JsonSerializer.Serialize(folder, YandexJsonContext.Default.YandexResource);
+    }
 }
