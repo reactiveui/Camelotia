@@ -11,7 +11,7 @@ using ReactiveUI.Primitives;
 namespace Camelotia.Tests.Services;
 
 /// <summary>Tests <see cref="FtpCloud"/> over a fake FluentFTP client.</summary>
-public sealed class FtpCloudTests
+public sealed partial class FtpCloudTests
 {
     /// <summary>The server address the tests sign in to.</summary>
     private const string Host = "ftp.example";

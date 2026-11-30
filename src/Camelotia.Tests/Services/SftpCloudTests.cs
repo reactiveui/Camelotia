@@ -12,7 +12,7 @@ using Renci.SshNet.Sftp;
 namespace Camelotia.Tests.Services;
 
 /// <summary>Tests <see cref="SftpCloud"/> over a fake SSH.NET client.</summary>
-public sealed class SftpCloudTests
+public sealed partial class SftpCloudTests
 {
     /// <summary>The server address the tests sign in to.</summary>
     private const string Host = "sftp.example";
