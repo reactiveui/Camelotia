@@ -16,7 +16,7 @@ using ReactiveUI.Primitives;
 namespace Camelotia.Tests.Services;
 
 /// <summary>Tests <see cref="GoogleDriveCloud"/> with the real Drive client over stubbed Google replies.</summary>
-public sealed class GoogleDriveCloudTests
+public sealed partial class GoogleDriveCloudTests
 {
     /// <summary>The first page of the file list, which points to a second page.</summary>
     private const string FirstPage = """{"nextPageToken":"p2","files":[{"id":"1","name":"a.txt","size":"3","modifiedTime":"2020-01-01T00:00:00Z"}]}""";
