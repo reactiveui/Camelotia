@@ -37,7 +37,8 @@ public static class ByteConversionExtensions
                 return $"0{Suffixes[0]}";
             }
 
-            var bytes = Math.Abs(byteCount);
+            // Taking the absolute value as a double keeps long.MinValue from overflowing; its magnitude is a power of two, so it is exact.
+            var bytes = Math.Abs((double)byteCount);
             var place = Convert.ToInt32(Math.Floor(Math.Log(bytes, UnitStep)));
             var number = Math.Round(bytes / Math.Pow(UnitStep, place), decimalPrecision);
             var digit = Math.Sign(byteCount) * number;
