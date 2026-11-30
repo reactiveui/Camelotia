@@ -11,7 +11,7 @@ namespace Camelotia.Tests.Services;
 
 /// <summary>Tests <see cref="LocalCloud"/> in a temporary folder.</summary>
 [System.Diagnostics.DebuggerDisplay("LocalCloudTests: {_root.FullName}")]
-public sealed class LocalCloudTests : IDisposable
+public sealed partial class LocalCloudTests : IDisposable
 {
     /// <summary>The file name the tests create first.</summary>
     private const string FileName = "a.txt";
