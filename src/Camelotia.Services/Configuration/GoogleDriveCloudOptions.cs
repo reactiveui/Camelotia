@@ -18,9 +18,9 @@ public class GoogleDriveCloudOptions
     [DataMember]
     public string GoogleDriveClientId { get; set; } = "1096201018044-qbv35mo5cd7b5utfjpg83v5lsuhssvvg.apps.googleusercontent.com";
 
-    /// <summary>Gets or sets the OAuth client secret.</summary>
+    /// <summary>Gets or sets the OAuth client secret. The app supplies it from configuration.</summary>
     [DataMember]
-    public string GoogleDriveClientSecret { get; set; } = "L-xoeULle07kb_jHleqMxWo2";
+    public string GoogleDriveClientSecret { get; set; } = string.Empty;
 
     /// <summary>Gets or sets the local user name the credential is stored under.</summary>
     [DataMember]

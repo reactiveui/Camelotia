@@ -58,7 +58,7 @@ public sealed partial class App : Application, IDisposable
         var suspensionHost = (ISuspensionHost<MainState>)RxSuspension.SuspensionHost;
         suspensionHost.CreateNewAppStateTyped = static () => new MainState();
         _suspendResume = suspensionHost.SetupDefaultSuspendResume(AppStateJsonContext.Default.MainState, new AkavacheSuspensionDriver(CacheDatabase.UserAccount));
-        _host = new(suspensionHost.GetAppState(), CacheDatabase.UserAccount, new WindowsPresentationFileManager());
+        _host = new(suspensionHost.GetAppState(), CacheDatabase.UserAccount, new WindowsPresentationFileManager(), CamelotiaConfiguration.Create(e.Args));
 
         var window = new MainView { DataContext = _host.MainViewModel };
         window.Closed += (_, _) => Shutdown();

@@ -53,7 +53,8 @@ public sealed class App : Application, IDisposable
         _suspension.OnFrameworkInitializationCompleted();
 
         var window = new Window { Height = MinimumHeight, Width = MinimumWidth, MinHeight = MinimumHeight, MinWidth = MinimumWidth };
-        _host = new(suspensionHost.GetAppState(), CacheDatabase.UserAccount, new AvaloniaFileManager(window));
+        var args = (ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Args ?? [];
+        _host = new(suspensionHost.GetAppState(), CacheDatabase.UserAccount, new AvaloniaFileManager(window), CamelotiaConfiguration.Create(args));
 
         var styles = new AvaloniaStyleManager(this);
         var view = new MainView { DataContext = _host.MainViewModel };
