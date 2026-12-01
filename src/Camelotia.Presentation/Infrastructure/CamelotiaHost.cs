@@ -6,6 +6,7 @@ using Camelotia.Presentation.AppState;
 using Camelotia.Presentation.ViewModels;
 using Camelotia.Services;
 using Camelotia.Services.Interfaces;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Camelotia.Presentation.Infrastructure;
@@ -24,9 +25,12 @@ public sealed class CamelotiaHost : IDisposable
     /// <param name="state">The saved app state.</param>
     /// <param name="cache">The cache that stores provider credentials.</param>
     /// <param name="files">Asks the user for local files, using the platform's dialogs.</param>
-    public CamelotiaHost(MainState state, IBlobCache cache, IFileManager files)
+    /// <param name="configuration">The configuration whose <c>Cloud</c> section overrides the saved provider settings.</param>
+    public CamelotiaHost(MainState state, IBlobCache cache, IFileManager files, IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(configuration);
+        configuration.GetSection(CamelotiaConfiguration.CloudSectionName).Bind(state.CloudConfiguration);
         _services = new ServiceCollection()
             .AddSingleton(state.CloudConfiguration)
             .AddSingleton(cache)

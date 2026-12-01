@@ -3,6 +3,10 @@
   <PropertyGroup>
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <LangVersion>latest</LangVersion>
+    <!-- Both desktop apps read user secrets from this one store. Set them with dotnet user-secrets against this project. -->
+    <UserSecretsId>camelotia-0b4c7e3a-5f1d-4b8e-9a62-3d7f1c2e8a45</UserSecretsId>
+    <!-- Bind CloudConfiguration with generated code rather than reflection, so trimming keeps it working. -->
+    <EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator>
   </PropertyGroup>
 
   <ItemGroup>
@@ -11,6 +15,11 @@
 
   <ItemGroup>
     <PackageReference Include="DynamicData" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.CommandLine" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" />
     <PackageReference Include="ReactiveUI" />
     <PackageReference Include="ReactiveUI.Validation" />
     <PackageReference Include="ReactiveUI.SourceGenerators" PrivateAssets="all" />

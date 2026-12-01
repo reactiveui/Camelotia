@@ -43,11 +43,27 @@ The WPF app builds on Windows with `dotnet build Camelotia.Wpf.slnf`. Its views 
 | Local | No sign-in. | Nothing. |
 | FTP and SFTP | Address, port, user name and password. | Nothing. The SFTP client accepts any host key. |
 | GitHub | Your user name, with a [personal access token](https://github.com/settings/tokens) as the password. | Give the token read and write access to the repositories you want to browse. |
-| Google Drive | In the browser. | The Google client ID and secret are in `GoogleDriveCloudOptions`. |
-| Yandex Disk | In the browser, with PKCE. | Register `http://127.0.0.1:3000/` as the redirect URI of the Yandex OAuth app in `YandexDiskCloudOptions`. |
+| Google Drive | In the browser. | Set `Cloud:GoogleDrive:GoogleDriveClientSecret` (and `GoogleDriveClientId` for your own app) in configuration. |
+| Yandex Disk | In the browser, with PKCE. | Register `http://127.0.0.1:3000/` as the redirect URI of your Yandex OAuth app, then set `Cloud:YandexDisk:CodeAuthClientId` and `Cloud:YandexDisk:CodeAuthClientSecret` in configuration. |
 | VK Documents | In the browser, through VK ID with PKCE. | Register `http://127.0.0.1:3001/` as a trusted redirect URL of the VK ID app in `VkDocsCloudOptions`. VK must also give that app access to the documents API. |
 
 The browser providers open your default browser, then wait on the loopback address for the redirect. The app's settings live in `CloudConfiguration`, which the app saves with the rest of its state.
+
+### Configuration
+
+The repository holds no client secrets. At start-up the app binds the `Cloud` section of [.NET configuration](https://learn.microsoft.com/dotnet/core/extensions/configuration) over `CloudConfiguration`, so you can set any provider option. It reads these sources, and later ones override earlier ones:
+
+1. `appsettings.json` beside the app.
+2. User secrets. Both desktop apps share the store of `Camelotia.Presentation`:
+
+   ```bash
+   dotnet user-secrets set "Cloud:GoogleDrive:GoogleDriveClientSecret" "<secret>" --project src/Camelotia.Presentation
+   ```
+
+3. Environment variables that start with `CAMELOTIA_`, with `__` between sections, for example `CAMELOTIA_Cloud__YandexDisk__CodeAuthClientSecret`.
+4. Command-line arguments, for example `--Cloud:VkDocs:ApplicationId=5560698`.
+
+A value you don't set keeps the saved or default value.
 
 ## How it is built
 

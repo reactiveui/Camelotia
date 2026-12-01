@@ -10,9 +10,9 @@ namespace Camelotia.Services.Configuration;
 [DataContract]
 public class YandexDiskCloudOptions
 {
-    /// <summary>Gets or sets the client secret for the authorization-code grant.</summary>
+    /// <summary>Gets or sets the client secret for the authorization-code grant. The app supplies it from configuration.</summary>
     [DataMember]
-    public string CodeAuthClientSecret { get; set; } = "317a14f5491447e8bd3a9e7e14ce46cd";
+    public string CodeAuthClientSecret { get; set; } = string.Empty;
 
     /// <summary>Gets or sets the client identifier for the authorization-code grant.</summary>
     [DataMember]

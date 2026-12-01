@@ -1,6 +1,7 @@
 // Copyright (c) ReactiveUI and Contributors. All rights reserved.
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Security.Cryptography;
 using System.Text.Json;
 using Akavache;
 using Akavache.SystemTextJson;
@@ -17,6 +18,12 @@ namespace Camelotia.Tests.Presentation;
 /// <summary>Tests the suspension driver, the app state serialization, the composition host and the disposable helper.</summary>
 public sealed class InfrastructureTests
 {
+    /// <summary>The byte count of the generated test-only client secrets.</summary>
+    private const int CredentialBytes = 16;
+
+    /// <summary>The VK application identifier the binding test supplies through configuration.</summary>
+    private const ulong ConfiguredVkApplicationId = 42;
+
     /// <summary>Saves, loads and removes the app state.</summary>
     /// <returns>A task that completes when the test finishes.</returns>
     [Test]
@@ -86,13 +93,47 @@ public sealed class InfrastructureTests
         using var state = new MainState();
         state.Clouds.AddOrUpdate(new CloudState { Type = CloudType.Local });
 
-        using (var host = new CamelotiaHost(state, cache, new FakeFileManager()))
+        var configuration = CamelotiaConfiguration.Create([]);
+
+        using (var host = new CamelotiaHost(state, cache, new FakeFileManager(), configuration))
         {
             await Assert.That(host.MainViewModel.Clouds.Count).IsEqualTo(1);
             await Assert.That(host.MainViewModel.Clouds[0].Name).IsEqualTo("Local");
             await Assert.That(host.MainViewModel.Clouds[0].Folder).IsNotNull();
         }
 
-        _ = await Assert.That(() => new CamelotiaHost(null!, cache, new FakeFileManager())).Throws<ArgumentNullException>();
+        _ = await Assert.That(() => new CamelotiaHost(null!, cache, new FakeFileManager(), configuration)).Throws<ArgumentNullException>();
+        _ = await Assert.That(() => new CamelotiaHost(state, cache, new FakeFileManager(), null!)).Throws<ArgumentNullException>();
     }
+
+    /// <summary>Binds the configuration's Cloud section over the saved provider settings, and leaves unset values alone.</summary>
+    /// <returns>A task that completes when the test finishes.</returns>
+    [Test]
+    public async Task CamelotiaHost_BindsCloudSectionOverSavedSettings()
+    {
+        var googleSecret = Convert.ToHexString(RandomNumberGenerator.GetBytes(CredentialBytes));
+        var yandexSecret = Convert.ToHexString(RandomNumberGenerator.GetBytes(CredentialBytes));
+        using var cache = new InMemoryBlobCache(new SystemJsonSerializer());
+        using var state = new MainState();
+        var savedClientId = state.CloudConfiguration.GoogleDrive.GoogleDriveClientId;
+        var configuration = CamelotiaConfiguration.Create(
+        [
+            $"--Cloud:GoogleDrive:GoogleDriveClientSecret={googleSecret}",
+            $"--Cloud:YandexDisk:CodeAuthClientSecret={yandexSecret}",
+            $"--Cloud:VkDocs:ApplicationId={ConfiguredVkApplicationId}",
+        ]);
+
+        using var host = new CamelotiaHost(state, cache, new FakeFileManager(), configuration);
+
+        await Assert.That(state.CloudConfiguration.GoogleDrive.GoogleDriveClientSecret).IsEqualTo(googleSecret);
+        await Assert.That(state.CloudConfiguration.YandexDisk.CodeAuthClientSecret).IsEqualTo(yandexSecret);
+        await Assert.That(state.CloudConfiguration.VkDocs.ApplicationId).IsEqualTo(ConfiguredVkApplicationId);
+        await Assert.That(state.CloudConfiguration.GoogleDrive.GoogleDriveClientId).IsEqualTo(savedClientId);
+    }
+
+    /// <summary>Rejects null command-line arguments.</summary>
+    /// <returns>A task that completes when the test finishes.</returns>
+    [Test]
+    public async Task CamelotiaConfiguration_RejectsNullArguments() =>
+        _ = await Assert.That(static () => CamelotiaConfiguration.Create(null!)).Throws<ArgumentNullException>();
 }
