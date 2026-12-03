@@ -45,7 +45,7 @@
     <PackageVersion Include="ReactiveUI.Avalonia" Version="12.1.9" />
     <PackageVersion Include="ReactiveUI.Validation" Version="9.0.0" />
     <PackageVersion Include="ReactiveUI.SourceGenerators" Version="7.1.0" />
-    <PackageVersion Include="ReactiveUI.Primitives.ObservableEvents" Version="10.2.4" />
+    <PackageVersion Include="ReactiveUI.Primitives.ObservableEvents" Version="10.3.0" />
     <PackageVersion Include="Akavache" Version="$(AkavacheVersion)" />
     <PackageVersion Include="Akavache.Sqlite3" Version="$(AkavacheVersion)" />
     <PackageVersion Include="Akavache.SystemTextJson" Version="$(AkavacheVersion)" />
