@@ -3,7 +3,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <!-- StyleSharp, PerformanceSharp and SecuritySharp ship together and always share a version. -->
     <RoslynCommonAnalyzersVersion>5.2.0</RoslynCommonAnalyzersVersion>
-    <ReactiveUIVersion>28.0.0</ReactiveUIVersion>
+    <ReactiveUIVersion>28.1.0</ReactiveUIVersion>
     <AkavacheVersion>14.0.0</AkavacheVersion>
     <MaterialDesignVersion>5.4.0</MaterialDesignVersion>
     <AvaloniaVersion>12.2.0</AvaloniaVersion>
@@ -44,8 +44,8 @@
     <PackageVersion Include="ReactiveUI.WPF" Version="$(ReactiveUIVersion)" />
     <PackageVersion Include="ReactiveUI.Avalonia" Version="12.1.9" />
     <PackageVersion Include="ReactiveUI.Validation" Version="9.0.0" />
-    <PackageVersion Include="ReactiveUI.SourceGenerators" Version="7.1.0" />
-    <PackageVersion Include="ReactiveUI.Primitives.ObservableEvents" Version="10.3.0" />
+    <PackageVersion Include="ReactiveUI.SourceGenerators" Version="7.2.0" />
+    <PackageVersion Include="ReactiveUI.Primitives.ObservableEvents" Version="10.4.0" />
     <PackageVersion Include="Akavache" Version="$(AkavacheVersion)" />
     <PackageVersion Include="Akavache.Sqlite3" Version="$(AkavacheVersion)" />
     <PackageVersion Include="Akavache.SystemTextJson" Version="$(AkavacheVersion)" />
