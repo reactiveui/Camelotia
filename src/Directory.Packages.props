@@ -76,6 +76,6 @@
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
     <PackageVersion Include="CsCheck" Version="5.0.2" />
-    <PackageVersion Include="TUnit" Version="1.88.3" />
+    <PackageVersion Include="TUnit" Version="1.90.1" />
   </ItemGroup>
 </Project>
