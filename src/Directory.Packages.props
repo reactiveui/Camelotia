@@ -6,7 +6,7 @@
     <ReactiveUIVersion>28.1.0</ReactiveUIVersion>
     <AkavacheVersion>14.0.0</AkavacheVersion>
     <MaterialDesignVersion>5.4.0</MaterialDesignVersion>
-    <AvaloniaVersion>12.2.0</AvaloniaVersion>
+    <AvaloniaVersion>12.2.1</AvaloniaVersion>
     <RefitVersion>17.0.0</RefitVersion>
   </PropertyGroup>
 
