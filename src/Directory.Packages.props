@@ -7,7 +7,7 @@
     <AkavacheVersion>14.0.0</AkavacheVersion>
     <MaterialDesignVersion>5.4.0</MaterialDesignVersion>
     <AvaloniaVersion>12.2.1</AvaloniaVersion>
-    <RefitVersion>17.0.0</RefitVersion>
+    <RefitVersion>17.1.0</RefitVersion>
   </PropertyGroup>
 
   <Choose>
