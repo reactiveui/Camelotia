@@ -2,7 +2,7 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <!-- StyleSharp, PerformanceSharp and SecuritySharp ship together and always share a version. -->
-    <RoslynCommonAnalyzersVersion>5.2.0</RoslynCommonAnalyzersVersion>
+    <RoslynCommonAnalyzersVersion>5.3.1</RoslynCommonAnalyzersVersion>
     <ReactiveUIVersion>28.1.0</ReactiveUIVersion>
     <AkavacheVersion>14.0.0</AkavacheVersion>
     <MaterialDesignVersion>5.4.0</MaterialDesignVersion>
