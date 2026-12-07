@@ -11,11 +11,12 @@ permissions:
 
 jobs:
   build:
-    # Needed so the reusable workflow can optionally delete the temp per-OS artifacts it creates.
     permissions:
-      contents: read
-      actions: write
-    uses: reactiveui/actions-common/.github/workflows/workflow-common-setup-and-build.yml@539ccaef870c12d41af0e96e7ac8518ebd456408 # main
+      contents: read # check out the code to build, test and analyse
+      actions: write # delete the per-OS coverage artifacts after the merge
+      pull-requests: write # post the Snyk summary comment
+      security-events: write # upload the CodeQL results
+    uses: reactiveui/actions-common/.github/workflows/workflow-common-setup-and-build.yml@186ea046ee5df884980c3c0aa4fc1a0dc07df284 # main
     with:
       configuration: Release
       productNamespacePrefix: Camelotia
@@ -33,7 +34,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Setup .NET Environment
-        uses: reactiveui/actions-common/.github/actions/dotnet-environment@539ccaef870c12d41af0e96e7ac8518ebd456408 # main
+        uses: reactiveui/actions-common/.github/actions/dotnet-environment@186ea046ee5df884980c3c0aa4fc1a0dc07df284 # main
         with:
           dotnet-versions: 11.0.x
           solution-file: Camelotia.Wpf.slnf
