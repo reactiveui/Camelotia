@@ -64,7 +64,7 @@
 
   <ItemGroup>
     <PackageVersion Include="FluentFTP" Version="55.1.0" />
-    <PackageVersion Include="Google.Apis.Drive.v3" Version="1.78.0.4327" />
+    <PackageVersion Include="Google.Apis.Drive.v3" Version="1.79.0.4344" />
     <PackageVersion Include="Octokit" Version="14.0.0" />
     <PackageVersion Include="Refit" Version="$(RefitVersion)" />
     <PackageVersion Include="Refit.HttpClientFactory" Version="$(RefitVersion)" />
