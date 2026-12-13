@@ -16,4 +16,4 @@ jobs:
     permissions:
       issues: write
       pull-requests: write
-    uses: reactiveui/actions-common/.github/workflows/workflow-common-lock-threads.yml@2887c63c259524952eafa86be9d8af547d679359 # main
+    uses: reactiveui/actions-common/.github/workflows/workflow-common-lock-threads.yml@4b5af57ac98bd6a2fdcd6ee3dda834ebf1e6cf9f # main
