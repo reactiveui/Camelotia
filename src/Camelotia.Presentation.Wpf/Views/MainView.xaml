@@ -22,7 +22,7 @@
     SaveWindowPosition="False"
     ResizeBorderThickness="5"
     BorderThickness="0"
-    GlowBrush="Black"
+    GlowColor="Black"
     Title="Camelotia"
     mc:Ignorable="d"
     Height="500"

@@ -164,7 +164,7 @@ public sealed partial class GitHubCloudTests
         await Assert.That(static () => Gen.Select(Credential, Credential).SampleAsync(async static input =>
         {
             var (user, token) = input;
-            var handler = new StubHttpHandler().On(HttpMethod.Get, "/user", static _ => StubHttpHandler.Json($$"""{"login":"{{Login}}"}"""));
+            var handler = new StubHttpHandler().On(HttpMethod.Get, "/user", static _ => StubHttpHandler.Json($$"""{"login":"{{Octocat}}"}"""));
             using var cloud = new GitHubCloud(new CloudParameters { User = user, Token = token }, CreateClient(handler));
 
             await Assert.That(await cloud.IsAuthorized.FirstAsync()).IsEqualTo(user is not null && !string.IsNullOrWhiteSpace(token));

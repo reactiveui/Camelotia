@@ -6,7 +6,7 @@
     <ReactiveUIVersion>28.1.0</ReactiveUIVersion>
     <AkavacheVersion>15.0.0</AkavacheVersion>
     <MaterialDesignVersion>5.4.0</MaterialDesignVersion>
-    <AvaloniaVersion>12.2.1</AvaloniaVersion>
+    <AvaloniaVersion>12.2.2</AvaloniaVersion>
     <RefitVersion>18.2.1</RefitVersion>
   </PropertyGroup>
 
@@ -56,7 +56,7 @@
   <ItemGroup>
     <PackageVersion Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
     <PackageVersion Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
-    <PackageVersion Include="MahApps.Metro" Version="2.4.11" />
+    <PackageVersion Include="MahApps.Metro" Version="3.0.0" />
     <PackageVersion Include="MaterialDesignColors" Version="$(MaterialDesignVersion)" />
     <PackageVersion Include="MaterialDesignThemes" Version="$(MaterialDesignVersion)" />
     <PackageVersion Include="MaterialDesignThemes.MahApps" Version="$(MaterialDesignVersion)" />
@@ -64,7 +64,7 @@
 
   <ItemGroup>
     <PackageVersion Include="FluentFTP" Version="55.1.0" />
-    <PackageVersion Include="Google.Apis.Drive.v3" Version="1.79.0.4344" />
+    <PackageVersion Include="Google.Apis.Drive.v3" Version="1.79.0.4357" />
     <PackageVersion Include="Octokit" Version="14.0.0" />
     <PackageVersion Include="Refit" Version="$(RefitVersion)" />
     <PackageVersion Include="Refit.HttpClientFactory" Version="$(RefitVersion)" />
@@ -76,6 +76,6 @@
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
     <PackageVersion Include="CsCheck" Version="5.0.2" />
-    <PackageVersion Include="TUnit" Version="1.92.0" />
+    <PackageVersion Include="TUnit" Version="1.95.0" />
   </ItemGroup>
 </Project>
