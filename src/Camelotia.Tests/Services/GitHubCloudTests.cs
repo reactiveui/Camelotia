@@ -17,7 +17,7 @@ namespace Camelotia.Tests.Services;
 public sealed partial class GitHubCloudTests
 {
     /// <summary>The login the tests sign in as.</summary>
-    private const string Login = "octocat";
+    private const string Octocat = "octocat";
 
     /// <summary>The repository the tests browse.</summary>
     private const string Repository = "repo";
@@ -51,14 +51,14 @@ public sealed partial class GitHubCloudTests
     [Test]
     public async Task DirectAuth_ReadsTheLoginAndLogoutForgetsIt()
     {
-        var handler = new StubHttpHandler().On(HttpMethod.Get, "/user", static _ => StubHttpHandler.Json($$"""{"login":"{{Login}}"}"""));
+        var handler = new StubHttpHandler().On(HttpMethod.Get, "/user", static _ => StubHttpHandler.Json($$"""{"login":"{{Octocat}}"}"""));
         using var cloud = new GitHubCloud(new CloudParameters(), CreateClient(handler));
 
         await cloud.DirectAuth("typed", TestValues.Token, CancellationToken.None);
         var signedIn = (cloud.Parameters.User, cloud.Parameters.Token, await cloud.IsAuthorized.FirstAsync());
         await cloud.Logout(CancellationToken.None);
 
-        await Assert.That(signedIn).IsEqualTo((Login, TestValues.Token, true));
+        await Assert.That(signedIn).IsEqualTo((Octocat, TestValues.Token, true));
         await Assert.That(cloud.Parameters.User).IsNull();
         await Assert.That(await cloud.IsAuthorized.FirstAsync()).IsFalse();
         await Assert.That(handler.Requests[0].Headers.Authorization!.ToString()).IsEqualTo($"Token {TestValues.Token}");
@@ -133,7 +133,7 @@ public sealed partial class GitHubCloudTests
         _ = await Assert.That(async () => await cloud.CreateFolder(Repository, "new", CancellationToken.None)).Throws<NotSupportedException>();
         _ = await Assert.That(async () => await cloud.RenameFile(RepositoryFile, "b.txt", CancellationToken.None)).Throws<NotSupportedException>();
         _ = await Assert.That(async () => await cloud.OAuth(CancellationToken.None)).Throws<NotSupportedException>();
-        _ = await Assert.That(async () => await cloud.HostAuth("host", 1, Login, TestValues.Password, CancellationToken.None)).Throws<NotSupportedException>();
+        _ = await Assert.That(async () => await cloud.HostAuth("host", 1, Octocat, TestValues.Password, CancellationToken.None)).Throws<NotSupportedException>();
     }
 
     /// <summary>Starts signed in only with both a saved user and token, and refuses contents calls without a user.</summary>
@@ -142,9 +142,9 @@ public sealed partial class GitHubCloudTests
     /// <param name="expected">Whether the provider starts signed in.</param>
     /// <returns>A task that completes when the test finishes.</returns>
     [Test]
-    [Arguments(Login, "saved", true)]
+    [Arguments(Octocat, "saved", true)]
     [Arguments(null, "saved", false)]
-    [Arguments(Login, null, false)]
+    [Arguments(Octocat, null, false)]
     public async Task Constructor_RestoresTheSavedSignIn(string? user, string? token, bool expected)
     {
         using var cloud = new GitHubCloud(new CloudParameters { User = user, Token = token }, CreateClient(new()));
@@ -205,9 +205,9 @@ public sealed partial class GitHubCloudTests
             new HttpClientAdapter(() => handler),
             new SimpleJsonSerializer()));
 
-    /// <summary>Creates a provider signed in as <see cref="Login"/> over the stub.</summary>
+    /// <summary>Creates a provider signed in as <see cref="Octocat"/> over the stub.</summary>
     /// <param name="handler">The stub.</param>
     /// <returns>The provider.</returns>
     private static GitHubCloud CreateSignedIn(StubHttpHandler handler) =>
-        new(new CloudParameters { User = Login, Token = TestValues.Token }, CreateClient(handler));
+        new(new CloudParameters { User = Octocat, Token = TestValues.Token }, CreateClient(handler));
 }

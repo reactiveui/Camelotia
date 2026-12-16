@@ -16,19 +16,19 @@ namespace Camelotia.Presentation.Infrastructure;
 public sealed class AkavacheSuspensionDriver(IBlobCache cache) : ISuspensionDriver
 {
     /// <summary>The cache key the state is saved under.</summary>
-    private const string Key = "camelotia-state";
+    private const string StateEntry = "camelotia-state";
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public IObservable<RxVoid> InvalidateState() => cache.Invalidate(Key);
+    public IObservable<RxVoid> InvalidateState() => cache.Invalidate(StateEntry);
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IObservable<T?> LoadState<T>(JsonTypeInfo<T> typeInfo) =>
-        cache.Get(Key).Select(bytes => bytes is null ? default : JsonSerializer.Deserialize(bytes, typeInfo));
+        cache.Get(StateEntry).Select(bytes => bytes is null ? default : JsonSerializer.Deserialize(bytes, typeInfo));
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IObservable<RxVoid> SaveState<T>(T state, JsonTypeInfo<T> typeInfo) =>
-        cache.Insert(Key, JsonSerializer.SerializeToUtf8Bytes(state, typeInfo));
+        cache.Insert(StateEntry, JsonSerializer.SerializeToUtf8Bytes(state, typeInfo));
 }
