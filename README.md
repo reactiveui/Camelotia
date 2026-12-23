@@ -1,3 +1,8 @@
+> [!WARNING]
+> **Camelotia is moving.** It is becoming a sample of [ReactiveUI.Avalonia](https://github.com/reactiveui/ReactiveUI.Avalonia), and that repository is where it will be maintained.
+>
+> This repository is archived and read-only. Go to [reactiveui/ReactiveUI.Avalonia](https://github.com/reactiveui/ReactiveUI.Avalonia) for the current code, issues and pull requests.
+
 <div align="center">
 
 <a href="https://github.com/reactiveui/Camelotia"><img src="https://raw.githubusercontent.com/reactiveui/Camelotia/main/images/vertical.png" alt="Camelotia" width="128"></a>
